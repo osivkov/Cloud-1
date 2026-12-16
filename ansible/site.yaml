@@ -1,0 +1,26 @@
+---
+- name: Check deployment prerequisites
+  hosts: web
+  gather_facts: true
+
+  vars:
+    deploy_dir: "{{ ansible_env.HOME }}/cloud-1-deploy"
+
+  tasks:
+    - name: Show target operating system
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} : {{ ansible_distribution}} {{ ansible_distribution_version }}"
+
+    - name: Check Docker Compose
+      ansible.builtin.command: docker compose version
+      register: compose_version
+      changed_when: false
+
+    - name: Show Docker Compose version
+      ansible.builtin.debug:
+        var: compose_version.stdout
+
+    - name: Ensure Compose services are running
+      community.docker.docker_compose_v2:
+        project_src: "{{ playbook_dir }}/.."
+        state: present
