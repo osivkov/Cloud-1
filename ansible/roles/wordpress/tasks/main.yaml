@@ -5,6 +5,31 @@
        state: directory
        mode: "0755"
 
+  - name: Ensure OpenSSL is installed
+    become: true
+    ansible.builtin.apt:
+      name: openssl
+      state: present
+
+  - name: Create TLS directory
+    ansible.builtin.file:
+      path: "{{ deploy_dir }}/tls"
+      state: directory
+      mode: "0700"
+
+  - name: Generate self-signed TLS certificate
+    ansible.builtin.command:
+     cmd: >-
+       openssl req -x509 -newkey rsa:2048
+       -noenc -days 30
+       -keyout {{ deploy_dir }}/tls/server.key
+       -out {{ deploy_dir }}/tls/server.crt
+       -subj /CN=localhost
+       -addext "subjectAltName=DNS:localhost, IP:127.0.0.1"
+     creates: "{{ deploy_dir }}/tls/server.crt"
+    when: ansible_connection == "local"
+    notify: Reload Nginx
+ 
   - name: Copy Docker Compose file
     ansible.builtin.copy:
        src: "{{ playbook_dir }}/../docker-compose.yaml"
@@ -39,7 +64,7 @@
       project_name: cloud-1
       state: present
     environment:
-      NGINX_BID_ADDRESS: "{{ nginx_bind_address }}"
+      NGINX_BIND_ADDRESS: "{{ nginx_bind_address }}"
       NGINX_HTTP_PORT: "{{ nginx_http_port }}"
       PMA_ABSOLUTE_URI: "{{ pma_absolute_uri }}"
     notify: Reload Nginx

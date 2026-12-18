@@ -1,4 +1,4 @@
-INVENTORY := ansible/inventory/hosts.ini
+INVENTORY ?= ansible/inventory/local/hosts.ini
 PLAYBOOK := ansible/site.yaml
 ANSIBLE := ansible-playbook -i $(INVENTORY) $(PLAYBOOK)
 FLAGS ?= -K --ask-vault-pass

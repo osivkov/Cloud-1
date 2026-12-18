@@ -29,9 +29,11 @@ services:
       - wordpress
     ports:
       - "${NGINX_BIND_ADDRESS:-127.0.0.1}:${NGINX_HTTP_PORT:-8080}:80"
+      - "${NGINX_BIND_ADDRESS:-127.0.0.1}:${NGINX_HTTPS_PORT:-8443}:443"
     volumes:
       - wp_data:/var/www/html:ro
       - ./nginx:/etc/nginx/conf.d:ro
+      - ./tls:/etc/nginx/tls:ro
 
   phpmyadmin:
     image: phpmyadmin:5.2-apache
