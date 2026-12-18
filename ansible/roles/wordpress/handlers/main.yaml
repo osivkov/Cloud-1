@@ -1,0 +1,5 @@
+---
+- name: Reload Nginx
+  ansible.builtin.shell: |
+    docker exec cloud-1-nginx-1 nginx -t &&
+    docker exec cloud-1-nginx-1 nginx -s reload

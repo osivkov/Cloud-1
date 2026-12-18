@@ -1,0 +1,52 @@
+---
+- name: Install Docker and Docker Compose on Debian
+  become: true
+  ansible.builtin.apt:
+    name:
+     - docker.io
+     - docker-compose
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_distribution == "Debian"
+
+- name: Install Docker and Docker Compose on Ubuntu
+  become: true
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - docker-compose-v2
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_distribution == "Ubuntu"
+
+- name: Ensure Docker service is running
+  become: true
+  ansible.builtin.systemd_service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Add deployment user to Docker group
+  become: true
+  ansible.builtin.user:
+    name: "{{ ansible_user_id }}"
+    groups: docker
+    append: true
+
+- name: Show target operationg system
+  ansible.builtin.debug:
+    msg: "{{ inventory_hostname}} : {{ ansible_distribution }} {{ ansible_distribution_version}} "
+
+- name: Check Docker Compose
+  ansible.builtin.command: docker compose version
+  register: compose_version
+  changed_when: false
+
+
+- name: Show Docker Compose version
+  ansible.builtin.debug:
+    var: compose_version.stdout
+
+    
