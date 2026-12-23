@@ -22,6 +22,7 @@ services:
       WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
     volumes:
       - wp_data:/var/www/html
+
   nginx:
     image: nginx:stable-alpine
     restart: unless-stopped
@@ -34,6 +35,7 @@ services:
       - wp_data:/var/www/html:ro
       - ./nginx:/etc/nginx/conf.d:ro
       - ./tls:/etc/nginx/tls:ro
+      - ./acme:/var/www/acme:ro
 
   phpmyadmin:
     image: phpmyadmin:5.2-apache

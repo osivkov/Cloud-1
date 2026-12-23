@@ -1,4 +1,6 @@
 ---
+tls_mode: self_signed
+
 nginx_bind_address: "127.0.0.1"
 nginx_http_port: "8080"
 nginx_https_port: "8443"

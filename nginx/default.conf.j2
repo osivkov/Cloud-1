@@ -4,8 +4,17 @@ server
 {
 	listen 80;
 	server_name localhost;
+
+	location ^~ /.well-known/acme-challenge/ {
+		root /var/www/acme;
+		try_files $uri =404;
+		
+	}
+	
+	location / {
 	
 	return 301 https://{{ nginx_https_authority }}$request_uri;
+	}
 }
 
 server {

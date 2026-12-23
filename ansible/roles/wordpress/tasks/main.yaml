@@ -17,6 +17,12 @@
       state: directory
       mode: "0700"
 
+  - name: Create ACME challenge directory
+    ansible.builtin.file:
+      path: "{{ deploy_dir }}/acme"
+      state: directory
+      mode: "0755"
+
   - name: Generate self-signed TLS certificate
     ansible.builtin.command:
      cmd: >-
@@ -27,7 +33,7 @@
        -subj /CN=localhost
        -addext "subjectAltName=DNS:localhost, IP:127.0.0.1"
      creates: "{{ deploy_dir }}/tls/server.crt"
-    when: ansible_connection == "local"
+    when: tls_mode == "self_signed"
     notify: Reload Nginx
 
   - name: Copy Docker Compose file

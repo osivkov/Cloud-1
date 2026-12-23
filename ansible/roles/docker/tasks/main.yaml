@@ -35,6 +35,9 @@
     groups: docker
     append: true
 
+- name: Reset SSH connection
+  ansible.builtin.meta: reset_connection
+
 - name: Show target operationg system
   ansible.builtin.debug:
     msg: "{{ inventory_hostname}} : {{ ansible_distribution }} {{ ansible_distribution_version}} "
