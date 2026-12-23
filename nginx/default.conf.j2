@@ -1,8 +1,14 @@
 # Reload test - Cloud-1
 # Managed by Ansible - Cloud-1
+server
+{
+	listen 80;
+	server_name localhost;
+	
+	return 301 https://{{ nginx_https_authority }}$request_uri;
+}
 
 server {
-    listen 80;
 	listen 443 ssl;
 
 	ssl_certificate /etc/nginx/tls/server.crt;
@@ -16,6 +22,9 @@ server {
     index index.php;
 
 	location ^~ /phpmyadmin/ {
+		auth_basic "Restricted access";
+		auth_basic_user_file /etc/nginx/conf.d/.htpasswd;
+		
 		proxy_pass http://phpmyadmin:80/;
 		proxy_set_header Host $http_host;
 		proxy_set_header X-Real-Ip $remote_addr;

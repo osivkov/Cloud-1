@@ -1,4 +1,7 @@
 ---
 nginx_bind_address: "127.0.0.1"
 nginx_http_port: "8080"
-pma_absolute_uri: "http://127.0.0.1:8080/phpmyadmin/"
+nginx_https_port: "8443"
+nginx_https_authority: "127.0.0.1:8443"
+
+pma_absolute_uri: "https://127.0.0.1:8443/phpmyadmin/"

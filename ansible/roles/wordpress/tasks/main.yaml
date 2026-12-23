@@ -3,7 +3,7 @@
     ansible.builtin.file:
        path: "{{ deploy_dir }}"
        state: directory
-       mode: "0755"
+       mode: "0700"
 
   - name: Ensure OpenSSL is installed
     become: true
@@ -29,7 +29,7 @@
      creates: "{{ deploy_dir }}/tls/server.crt"
     when: ansible_connection == "local"
     notify: Reload Nginx
- 
+
   - name: Copy Docker Compose file
     ansible.builtin.copy:
        src: "{{ playbook_dir }}/../docker-compose.yaml"
@@ -43,13 +43,21 @@
       state: directory
       mode: "0755"
 
-  - name: Copy Nginx configuration
-    ansible.builtin.copy:
-      src: "{{ playbook_dir }}/../nginx/default.conf"
+  - name: Deploy Nginx configuration
+    ansible.builtin.template:
+      src: "{{ playbook_dir }}/../nginx/default.conf.j2"
       dest: "{{ deploy_dir }}/nginx/default.conf"
       mode: "0644"
     notify: Reload Nginx
 
+  - name:  Deploy phpMyAdmin authentication file
+    ansible.builtin.copy:
+      src: htpasswd.vault
+      dest: "{{ deploy_dir}}/nginx/.htpasswd"
+      mode: "0644"
+      decrypt: true
+    no_log: true
+    
   - name: Copy encrypted environment file
     ansible.builtin.copy:
       src: env.vault
@@ -66,6 +74,7 @@
     environment:
       NGINX_BIND_ADDRESS: "{{ nginx_bind_address }}"
       NGINX_HTTP_PORT: "{{ nginx_http_port }}"
+      NGINX_HTTPS_PORT: "{{ nginx_https_port }}"
       PMA_ABSOLUTE_URI: "{{ pma_absolute_uri }}"
     notify: Reload Nginx
 
